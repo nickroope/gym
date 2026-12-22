@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B132B"><meta name="mobile-web-app-capable" content="yes">
 <title>Gym workout</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="robots" content="noindex">
-<script>window.PWA="22 Dec 2026, 21:19"</script>
+<script>window.PWA="22 Dec 2026, 21:21"</script>
 <style>@font-face{font-family:Outfit;src:url(outfit.6c18d579.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:Inter;src:url(inter.7607354f.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
 <style>
 :root{color-scheme:dark;--bg:#0B132B;--card:#1C2541;--tile:#24304f;--steel:#3A506B;--sky:#5BC0DE;--cream:#F4D6B0;--or:#D97706;--ink:#eef3fa;--mu:#9fb0c6;--line:#2c3a5c}
@@ -388,7 +388,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-of
     <label class="tog"><span><b>Keep the screen on</b>Until the workout is finished</span><input type="checkbox" role="switch" id="wake"></label>
     </div>
     <h3>App</h3>
-    <div class="tset" id="fsset" style="margin-bottom:10px"><label class="tog"><span><b>Start in full screen</b>From your first tap, on a phone</span><input type="checkbox" role="switch" id="o_fs"></label></div>
     <button class="ghost wide" data-a="fs" id="fsbtn" style="margin-top:0">Full screen</button>
     <div id="pwaset" hidden>
       <button class="ghost wide" data-a="install" id="instbtn" hidden>Install on this phone</button>
@@ -1036,7 +1035,7 @@ const workS=it=>{const L=LIB[it.id];return L.unit==='sec'?it.reps:it.reps*3.2*(L
 const drill=it=>it.sets===1&&!it.rest&&!LIB[it.id].noFb; // a one-set warm-up or cool-down drill: no set-up time to speak of
 const estS=P=>(P[0]&&drill(P[0])?0:180)+P.reduce((n,it)=>n+(it.g?it.sets*(workS(it)+it.rest)+10:it.sets*workS(it)+(it.sets-1)*it.rest+(drill(it)?20:60)),0); // 5 min warm-up + 1 min between exercises
 const newSession=sid=>({sid,date:today(),cur:0,done:{},fb:{},prev:{},log:{},start:0,restEnd:0,restTotal:0,holdEnd:0,holdTotal:0});
-const fresh=()=>({v:2,active:'full',plans:{},sessions:{},str:null,vol:'std',bias:{},last:{},name:'',snd:true,vib:true,fs:true,wake:true,custom:[],ed:{}});
+const fresh=()=>({v:2,active:'full',plans:{},sessions:{},str:null,vol:'std',bias:{},last:{},name:'',snd:true,vib:true,wake:true,custom:[],ed:{}});
 // your own workouts live in state.custom and appear as a 'My workouts' group alongside the built-in programmes
 function rebuildSess(){const i=PROG.findIndex(g=>g.id==='my');if(i>=0){PROG[i].sessions.forEach(x=>delete SESS[x.id]);PROG.splice(i,1)}
   const my=(state.custom||[]).map(c=>({id:c.id,name:c.name,sub:'Your workout',items:c.items||[],prog:'my',custom:1}));my.forEach(x=>SESS[x.id]=x);
@@ -1055,7 +1054,7 @@ function adopt(d){if(!d||typeof d!=='object')return;const s=fresh();
     for(const k in d.plans||{})if(SESS[k]){const P=clean(d.plans[k]);if(P&&P.length)s.plans[k]=P}
     for(const k in d.sessions||{})if(SESS[k]&&d.sessions[k]&&typeof d.sessions[k]==='object')s.sessions[k]=sessFrom(k,d.sessions[k]);
     if(d.str&&+d.str.kg>0)s.str={sets:+d.str.sets||4,reps:+d.str.reps||8,kg:+d.str.kg};if(VOL[d.vol]!=null)s.vol=d.vol;
-    s.bias=rekey(d.bias);s.last={...(d.last||{})};s.wake=d.wake!==false;s.snd=d.snd!==false;s.fs=d.fs!==false;s.vib=d.vib!==false;s.name=typeof d.name==='string'?d.name.slice(0,24):'Nick'}
+    s.bias=rekey(d.bias);s.last={...(d.last||{})};s.wake=d.wake!==false;s.snd=d.snd!==false;s.vib=d.vib!==false;s.name=typeof d.name==='string'?d.name.slice(0,24):'Nick'}
   else if(Array.isArray(d.plan)){const P=clean(d.plan);if(P&&P.length)s.plans.full=P;if(d.session&&typeof d.session==='object')s.sessions.full=sessFrom('full',d.session)}
   else return;
   for(const sid in s.plans){if(s.ed[sid])continue;const P=s.plans[sid];SESS[sid].items.forEach(([id,sets,reps,rest,o],k)=>{const had=P.find(x=>x.id===id);if(had&&o&&o.g&&!had.g){had.g=o.g;had.rest=rest}if(!P.some(x=>x.id===id)){P.splice(Math.min(k,P.length),0,{id,sets,reps,rest,weight:o&&o.w||0,...(o&&o.g?{g:o.g}:{})});const S=s.sessions[sid];if(S&&S.cur>=k&&Object.keys(S.done).length)S.cur++}})}
@@ -1226,7 +1225,7 @@ function renderStr(){
   $('strlist').innerHTML=rows.length?'<p class="sub" style="margin-bottom:2px">Current weights</p>'+rows.join(''):'';
 }
 const nativeFs=()=>!document.fullscreenElement&&matchMedia('(display-mode: fullscreen)').matches; // installed and already opened full screen by the phone
-function renderOpts(){$('wake').checked=!!state.wake;$('o_snd').checked=!!state.snd;$('o_vib').checked=!!state.vib;$('o_fs').checked=!!state.fs;const nat=nativeFs();$('fsset').style.display=document.fullscreenEnabled&&!nat?'':'none';if(document.activeElement!==$('o_name'))$('o_name').value=state.name||'';$('fsbtn').style.display=document.fullscreenEnabled&&!nat?'':'none';$('fsbtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen'}
+function renderOpts(){$('wake').checked=!!state.wake;$('o_snd').checked=!!state.snd;$('o_vib').checked=!!state.vib;const nat=nativeFs();if(document.activeElement!==$('o_name'))$('o_name').value=state.name||'';$('fsbtn').style.display=document.fullscreenEnabled&&!nat?'':'none';$('fsbtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen'}
 function renderHome(){const S=state.sessions[state.active],P=plan(),tot=P.reduce((n,y)=>n+y.sets,0),got=S?P.reduce((n,y)=>n+Math.min(S.done[y.id]||0,y.sets),0):0,c=$('hcont');
   const inProg=got&&got<tot;$('hcontw').style.display=inProg?'':'none';$('hstart').style.display=inProg?'none':'';c.innerHTML=`Continue ${esc(SESS[state.active].name)}<span>${got} of ${tot} sets done</span>`;
   const ski=PROG.find(g=>g.id==='ski');$('hpick').textContent=`Next up: ${SESS[nextUp(ski)].name}`;
@@ -1402,14 +1401,10 @@ document.addEventListener('change',e=>{const id=e.target.id;
   else if(id==='wake'){state.wake=e.target.checked;save();wake()}
   else if(id==='o_snd'){state.snd=e.target.checked;save();if(state.snd)beep()}
   else if(id==='o_vib'){state.vib=e.target.checked;save();buzz([200,100,200])}
-  else if(id==='o_fs'){state.fs=e.target.checked;save()}
   else if(id==='o_name'){state.name=e.target.value.trim().slice(0,24);save();renderHome()}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='o_name')e.target.blur()});
 document.addEventListener('input',e=>{if(e.target.id==='o_name'){state.name=e.target.value.slice(0,24);save();renderHome();return}if(/^s_(sets|reps|kg)$/.test(e.target.id))strOut()});
-// on a phone, the first tap opens the app full screen (browsers only allow it from a tap); once each time the app is opened, so leaving it is respected
-let fsTried=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fsTried=0});document.addEventListener('click',e=>{if(fsTried||!loaded)return;fsTried=1;if(!state.fs||innerWidth>520||!document.fullscreenEnabled||document.fullscreenElement||e.target.closest('[data-a=fs]')||nativeFs())return;
-  try{document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(x){}},true);
 document.addEventListener('fullscreenchange',()=>{if($('opts').classList.contains('open'))renderOpts()});
 // swipe the card info up/down to move between exercises
 {let y0=null,x0=0;const inf=$('info');
