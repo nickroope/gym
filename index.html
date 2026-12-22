@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B132B"><meta name="mobile-web-app-capable" content="yes">
 <title>Gym workout</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="robots" content="noindex">
-<script>window.PWA="22 Dec 2026, 21:21"</script>
+<script>window.PWA="22 Dec 2026, 21:25"</script>
 <style>@font-face{font-family:Outfit;src:url(outfit.6c18d579.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:Inter;src:url(inter.7607354f.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
 <style>
 :root{color-scheme:dark;--bg:#0B132B;--card:#1C2541;--tile:#24304f;--steel:#3A506B;--sky:#5BC0DE;--cream:#F4D6B0;--or:#D97706;--ink:#eef3fa;--mu:#9fb0c6;--line:#2c3a5c}
@@ -871,6 +871,8 @@ function sprintDrill(o){
   const {X,V,A,tS,tG,tF,n}=S,TE=(n-1)*dt,TT=SET+TE,at=(a,t)=>{if(t<=0)return a[0];const f=t/dt,i=Math.floor(f);return i>=n-1?a[n-1]:a[i]+(a[i+1]-a[i])*(f-i)},Xat=t=>t>TE?X[n-1]+V[n-1]*(t-TE):at(X,t);
   const box=(a,w)=>{const c=[0];for(const v of a)c.push(c[c.length-1]+v);const h=Math.round(w/dt);return a.map((_,i)=>{const lo=Math.max(0,i-h),hi=Math.min(a.length,i+h+1);return (c[hi]-c[lo])/(hi-lo)})};
   const AF=box(A.map((a,i)=>a*(back&&i*dt>=tG?-1:1)/(VM/TAU)),.07),SP=box(V.map(v=>Math.abs(v)/VM),.05),AFB=box(AF,.13); // AFB: the same, smoothed more - the trunk takes a moment to follow a change of effort // how hard the runner is speeding up (+) or braking (-), and how fast, each as a fraction of the most
+  // the trunk straightens up for the turn gradually: it starts before the brakes go on, takes about 0.7 s and stops near upright (a runner sits the hips back and drops, rather than throwing the chest back)
+  const drv=(t,s,a)=>(1-s*s*s*s)*Math.max(ss(-.5,.1,a),1-ss(.3,.7,t)),slow=a=>box(box(a,.2),.2),LCH=slow(AFB.map((a,i)=>6+46*drv(i*dt,SP[i],a)-9*cl(-a))),LPV=slow(AFB.map((a,i)=>4+30*drv(i*dt,SP[i],a)-5*cl(-a))),BRS=slow(AFB.map(a=>cl(-a)));
   // camera: follows the runner a little ahead, eases through the turn, and stops at the finish so the runner sprints out of the picture
   const camEnd=back?X0:D+.6,CAM=box(X.map((x,i)=>{const c=x+.35*V[i]/VM;return back?(i*dt>=tG?Math.max(c,camEnd):c):Math.min(c,camEnd)}),.3);
   function build(){const FL=8,ST={R:[],L:[]},HSET=.74,HLOW=.8,HTOP=.968,BN=.9,YAW=4,CYAW=11,ROLL=3,SWAY=.01;let PHI=null,Y=null;
@@ -878,16 +880,16 @@ function sprintDrill(o){
     // the turn, in order: which way the hips, the chest and the head face (0 = out, 90 = side-on to the line, 180 = back) ...
     const psiP=t=>back?88*ss(tS-.66,tS-.1,t)+92*ss(tS+.1,tS+.5,t):0,psiC=t=>back?90*ss(tS-.6,tS-.04,t)+90*ss(tS+.04,tS+.42,t):0,psiH=t=>back?58*ss(tS-.6,tS-.12,t)+122*ss(tS-.03,tS+.24,t):0,
     // ... how far the hips have dropped into the lunge, how far the trunk has folded over the line-side leg, the free arm out for balance, the hand to the line
-      wT=t=>back?(.3*ss(tS-.85,tS-.3,t)+.7*ss(tS-.5,tS+.02,t))*(1-ss(tS+.02,tS+.75,t)):0,wL=t=>back?ss(tS-.62,tS-.02,t)*(1-ss(tS,tS+.36,t)):0,wA=t=>back?ss(tS-.5,tS-.05,t)*(1-ss(tS,tS+.3,t)):0,rch=t=>back?ss(tS-.3,tS-.01,t)*(1-ss(tS+.03,tS+.22,t)):0;
+      wT=t=>back?(.3*ss(tS-.85,tS-.3,t)+.7*ss(tS-.5,tS+.02,t))*(1-ss(tS+.02,tS+.75,t)):0,wL=t=>back?ss(tS-.74,tS-.02,t)*(1-ss(tS,tS+.36,t)):0,wA=t=>back?ss(tS-.5,tS-.05,t)*(1-ss(tS,tS+.3,t)):0,rch=t=>back?ss(tS-.3,tS-.01,t)*(1-ss(tS+.03,tS+.22,t)):0;
     // (3) the body at time t: hips, and the pelvis / chest / head frames
-    let bT=NaN,bB=null;const body=t=>{if(t===bT)return bB;const sp=at(SP,t),af=at(AF,t),afb=at(AFB,t),setw=1-ss(.02,.34,t),drive=(1-sp*sp*sp*sp)*Math.max(ss(-.5,.1,afb),1-ss(.3,.7,t)),brk=cl(-afb),w1=wT(t),w2=wL(t), // drive: how far the runner is still leaning into the acceleration - full off the line, easing as speed comes (trunk ~49, 44, 41 deg from upright over the first three steps, as measured on sprinters)
+    let bT=NaN,bB=null;const body=t=>{if(t===bT)return bB;const sp=at(SP,t),af=at(AF,t),afb=at(AFB,t),setw=1-ss(.02,.34,t),drive=drv(t,sp,afb),brk=cl(-afb),w1=wT(t),w2=wL(t), // drive: how far the runner is still leaning into the acceleration - full off the line, easing as speed comes (trunk ~49, 44, 41 deg from upright over the first three steps, as measured on sprinters)
        
         env=PHI?(1-setw)*(1-(back?ss(tS-.5,tS-.2,t)*(1-ss(tS+.3,tS+.6,t)):0)):0,ph=PHI?mono(PHI,t):.85,s1=Math.cos(Math.PI*(ph-.05)),s2=Math.cos(Math.PI*(ph+.15)),rho=Math.cos(Math.PI*(ph-.38)),
-        hp=psiP(t),hc=psiC(t),hh=psiH(t),dip=14*ss(tF-.25,tF,t)*(1-ss(tF,tF+.3,t)),lean=6+46*drive-22*brk,r=rt(hp),sw=SWAY*env*rho,
+        hp=psiP(t),hc=psiC(t),hh=psiH(t),dip=14*ss(tF-.25,tF,t)*(1-ss(tF,tF+.3,t)),wb=back?ss(tS-2,tS-1.5,t)*(1-ss(tS-.05,tS+.25,t)):0,lean=mix(6+46*drive-22*brk,at(LCH,t),wb),plean=mix(4+30*drive-10*brk,at(LPV,t),wb),r=rt(hp),sw=SWAY*env*rho,
         y=mix(mix(mix(HLOW,HTOP,Math.pow(sp,1.3))-.12*brk,HSET,setw),TQ.h,w1)+BN*yr(t);
-      let pf=frame(hp-YAW*env*s1,4+30*drive-10*brk+4*setw,-ROLL*env*rho),cf=frame(hc+CYAW*env*s2,lean+dip+1.6*env*sp*Math.cos(2*Math.PI*(ph-.3)),.9*ROLL*env*rho),hf=frame(hh,lean*.45+dip*.5,0);
+      let pf=frame(hp-YAW*env*s1,plean+4*setw,-ROLL*env*rho),cf=frame(hc+CYAW*env*s2,lean+dip+1.6*env*sp*Math.cos(2*Math.PI*(ph-.3)),.9*ROLL*env*rho),hf=frame(hh,lean*.45+dip*.5,0);
       if(w2>0){const a=frame(hp,TQ.plean,TQ.pside),b=frame(hc,TQ.lean,TQ.side),c=frame(hh,34,-10);pf=[nrm(mixv(pf[0],a[0],w2)),mixv(pf[1],a[1],w2)];cf=[nrm(mixv(cf[0],b[0],w2)),mixv(cf[1],b[1],w2)];hf=[nrm(mixv(hf[0],c[0],w2)),mixv(hf[1],c[1],w2)]}
-      bT=t;return bB={p:[Xat(t)+r[0]*sw,y,r[2]*sw],T:pf[0],F:pf[1],cT:cf[0],cF:cf[1],hT:hf[0],hF:hf[1],hd:hp,sp,af,drive,brk,ph,setw}};
+      bT=t;return bB={p:[Xat(t)+r[0]*sw,y,r[2]*sw],T:pf[0],F:pf[1],cT:cf[0],cF:cf[1],hT:hf[0],hF:hf[1],hd:hp,sp,af,drive,brk,brs:mix(brk,at(BRS,t),wb),ph,setw}};
     const C={body},RUN=runner(C,ST);
     // (2) footfalls. How a foot lands and leaves depends on what the runner is doing at that moment:
     //     d = where it lands relative to the hips, ptd/plo/pto = heel-lift angle at landing / mid-contact / toe-off, kto = knee bend left at toe-off, tf = float before the next footfall
@@ -924,9 +926,9 @@ function sprintDrill(o){
     Y=bounce([...ST.R,...ST.L],dt,n+Math.ceil(1.5/dt));bT=NaN;RUN.finish();
     const poseAt=t=>{const B=body(t),P={p:B.p,T:B.T,F:B.F,cT:B.cT,cF:B.cF,hT:B.hT,hF:B.hF,curl:[50,60],camx:at(CAM,t),fade:back?ss(-SET,-SET+.25,t)*(1-ss(-1.4,-3.1,Xat(t))*(t>tG?1:0)):ss(-SET,-SET+.25,t)*(1-ss(D+1.6,D+3.2,Xat(t)))};
       RUN.legs(P,t,B.hd);
-      const k=wA(t),ol=back?ss(tS-.05,tS+.08,t)*(1-ss(tS+.3,tS+.55,t)):0,oi=back?ss(tS-.6,tS-.32,t)*(1-ss(tS-.05,tS+.05,t)):0,amp=(46+8*B.drive+6*B.sp)*(1-.4*B.brk);
-      for(const [sd,sg] of [['R',1],['L',-1]]){const ac=sg*Math.cos(Math.PI*(B.ph-.85)),ac2=sg*Math.cos(Math.PI*(B.ph-.95)),a=(-8-4*B.brk+amp*ac*(1-.6*(sd==='L'?oi:0))+34*(sd==='L'?oi:0))*R,e=(92-30*B.brk+16*ac2)*R,kk=sd==='R'?k:0,o1=sd==='L'?ol:0; // (the hand coming up off the line is carried outside the bent knee) // each arm is furthest forward as the opposite knee comes up; the elbow opens behind and closes in front, a beat after the shoulder
-        P['uac'+sd]=mixv([Math.sin(a),-Math.cos(a),.2+.12*Math.max(0,-ac)+.28*B.brk+.4*o1],[-.35,-.45,.82],kk);P['fac'+sd]=mixv([Math.sin(a+e),-Math.cos(a+e),.05-.2*Math.max(0,ac)+.22*B.brk+.3*o1],[-.25,-.75,.6],kk)} // at the touch the free arm swings out and back for balance
+      const k=wA(t),ol=back?ss(tS-.05,tS+.08,t)*(1-ss(tS+.3,tS+.55,t)):0,oi=back?ss(tS-.6,tS-.32,t)*(1-ss(tS-.05,tS+.05,t)):0,amp=(46+8*B.drive+6*B.sp)*(1-.4*B.brs);
+      for(const [sd,sg] of [['R',1],['L',-1]]){const ac=sg*Math.cos(Math.PI*(B.ph-.85)),ac2=sg*Math.cos(Math.PI*(B.ph-.95)),a=(-8-4*B.brs+amp*ac*(1-.6*(sd==='L'?oi:0))+34*(sd==='L'?oi:0))*R,e=(92-30*B.brs+16*ac2)*R,kk=sd==='R'?k:0,o1=sd==='L'?ol:0; // (the hand coming up off the line is carried outside the bent knee) // each arm is furthest forward as the opposite knee comes up; the elbow opens behind and closes in front, a beat after the shoulder
+        P['uac'+sd]=mixv([Math.sin(a),-Math.cos(a),.2+.12*Math.max(0,-ac)+.28*B.brs+.4*o1],[-.35,-.45,.82],kk);P['fac'+sd]=mixv([Math.sin(a+e),-Math.cos(a+e),.05-.2*Math.max(0,ac)+.22*B.brs+.3*o1],[-.25,-.75,.6],kk)} // at the touch the free arm swings out and back for balance
       if(back){const r=rch(t);if(r>0){P.rwL=[D-TQ.wx,TQ.wy,TQ.wz];P.rkL=r;P.rgL=[.3,-.95,0];P.rnL=[-.95,-.3,0]}const c=ss(tS-.34,tS-.03,t)*(1-ss(tS+.02,tS+.36,t));if(c>0){P.curlL=[mix(50,8,c),mix(60,10,c)];const y=B.cT,f=B.cF,d=f[0]*y[0]+f[1]*y[1]+f[2]*y[2],x=nrm([f[0]-y[0]*d,f[1]-y[1]*d,f[2]-y[2]*d]),z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],v=P.facL;P.fgL=nrm(mixv([x[0]*v[0]+y[0]*v[1]-z[0]*v[2],x[1]*v[0]+y[1]*v[1]-z[1]*v[2],x[2]*v[0]+y[2]*v[1]-z[2]*v[2]],[.3,-.95,0],c))}} // the fingers open for the touch and close again a little after the hand has left
       return P};
     return {G:globalThis.RIG,ST,poseAt,body,PHI,Y,RUN}}
