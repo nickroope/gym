@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B132B"><meta name="mobile-web-app-capable" content="yes">
 <title>Gym workout</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="robots" content="noindex">
-<script>window.PWA="22 Dec 2026, 20:08"</script>
+<script>window.PWA="22 Dec 2026, 20:57"</script>
 <style>@font-face{font-family:Outfit;src:url(outfit.6c18d579.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:Inter;src:url(inter.7607354f.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
 <style>
 :root{color-scheme:dark;--bg:#0B132B;--card:#1C2541;--tile:#24304f;--steel:#3A506B;--sky:#5BC0DE;--cream:#F4D6B0;--or:#D97706;--ink:#eef3fa;--mu:#9fb0c6;--line:#2c3a5c}
@@ -1222,7 +1222,8 @@ function renderStr(){
   const seen=new Set(),rows=[];for(const sid in SESS)plan(sid).forEach(x=>{if(x.weight>0&&!seen.has(x.id)){seen.add(x.id);const L=LIB[x.id];rows.push(`<div><b>${esc(L.name)} · ${fmtKg(x.weight)}</b><span>${L.bar?'on the bar':pairOf(L)?'each hand':'one weight'} · ${x.sets}×${x.reps}${L.perLeg?' each side':''}</span></div>`)}});
   $('strlist').innerHTML=rows.length?'<p class="sub" style="margin-bottom:2px">Current weights</p>'+rows.join(''):'';
 }
-function renderOpts(){$('wake').checked=!!state.wake;$('o_snd').checked=!!state.snd;$('o_vib').checked=!!state.vib;$('o_fs').checked=!!state.fs;$('fsset').style.display=document.fullscreenEnabled&&!matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches?'':'none';if(document.activeElement!==$('o_name'))$('o_name').value=state.name||'';$('fsbtn').style.display=document.fullscreenEnabled?'':'none';$('fsbtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen'}
+const nativeFs=()=>!document.fullscreenElement&&matchMedia('(display-mode: fullscreen)').matches; // installed and already opened full screen by the phone
+function renderOpts(){$('wake').checked=!!state.wake;$('o_snd').checked=!!state.snd;$('o_vib').checked=!!state.vib;$('o_fs').checked=!!state.fs;const nat=nativeFs();$('fsset').style.display=document.fullscreenEnabled&&!nat?'':'none';if(document.activeElement!==$('o_name'))$('o_name').value=state.name||'';$('fsbtn').style.display=document.fullscreenEnabled&&!nat?'':'none';$('fsbtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen'}
 function renderHome(){const S=state.sessions[state.active],P=plan(),tot=P.reduce((n,y)=>n+y.sets,0),got=S?P.reduce((n,y)=>n+Math.min(S.done[y.id]||0,y.sets),0):0,c=$('hcont');
   const inProg=got&&got<tot;$('hcontw').style.display=inProg?'':'none';$('hstart').style.display=inProg?'none':'';c.innerHTML=`Continue ${esc(SESS[state.active].name)}<span>${got} of ${tot} sets done</span>`;
   const ski=PROG.find(g=>g.id==='ski');$('hpick').textContent=`Next up: ${SESS[nextUp(ski)].name}`;
@@ -1403,8 +1404,8 @@ document.addEventListener('change',e=>{const id=e.target.id;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='o_name')e.target.blur()});
 document.addEventListener('input',e=>{if(e.target.id==='o_name'){state.name=e.target.value.slice(0,24);save();renderHome();return}if(/^s_(sets|reps|kg)$/.test(e.target.id))strOut()});
-// on a phone, the first tap opens the app full screen (browsers only allow it from a tap); once per visit, so leaving it is respected
-let fsTried=0;document.addEventListener('click',e=>{if(fsTried||!loaded)return;fsTried=1;if(!state.fs||innerWidth>520||!document.fullscreenEnabled||document.fullscreenElement||e.target.closest('[data-a=fs]')||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)return;
+// on a phone, the first tap opens the app full screen (browsers only allow it from a tap); once each time the app is opened, so leaving it is respected
+let fsTried=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fsTried=0});document.addEventListener('click',e=>{if(fsTried||!loaded)return;fsTried=1;if(!state.fs||innerWidth>520||!document.fullscreenEnabled||document.fullscreenElement||e.target.closest('[data-a=fs]')||nativeFs())return;
   try{document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch(x){}},true);
 document.addEventListener('fullscreenchange',()=>{if($('opts').classList.contains('open'))renderOpts()});
 // swipe the card info up/down to move between exercises
