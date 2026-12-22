@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B132B"><meta name="mobile-web-app-capable" content="yes">
 <title>Gym workout</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="robots" content="noindex">
-<script>window.PWA="22 Dec 2026, 21:35"</script>
+<script>window.PWA="22 Dec 2026, 21:38"</script>
 <style>@font-face{font-family:Outfit;src:url(outfit.6c18d579.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:Inter;src:url(inter.7607354f.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
 <style>
 :root{color-scheme:dark;--bg:#0B132B;--card:#1C2541;--tile:#24304f;--steel:#3A506B;--sky:#5BC0DE;--cream:#F4D6B0;--or:#D97706;--ink:#eef3fa;--mu:#9fb0c6;--line:#2c3a5c}
@@ -878,15 +878,15 @@ function sprintDrill(o){
   function build(){const FL=8,ST={R:[],L:[]},HSET=.74,HLOW=.8,HTOP=.968,BN=.9,YAW=4,CYAW=11,ROLL=3,SWAY=.01;let PHI=null,Y=null;
     const yr=t=>{if(!Y)return -.012;if(t<=0)return 0;const x=t/dt,i=Math.floor(x);return i>=Y.length-1?0:Y[i]+(Y[i+1]-Y[i])*(x-i)};
     // the turn, in order: which way the hips, the chest and the head face (0 = out, 90 = side-on to the line, 180 = back) ...
-    const psiP=t=>back?88*ss(tS-.66,tS-.1,t)+92*ss(tS+.06,tS+.62,t):0,psiC=t=>back?90*ss(tS-.6,tS-.04,t)+90*ss(tS+.02,tS+.6,t):0,psiH=t=>back?58*ss(tS-.6,tS-.12,t)+122*ss(tS-.06,tS+.38,t):0,
+    const psiP=t=>back?88*ss(tS-.88,tS-.16,t)+92*ss(tS+.06,tS+.62,t):0,psiC=t=>back?90*ss(tS-.84,tS-.12,t)+90*ss(tS+.02,tS+.6,t):0,psiH=t=>back?58*ss(tS-.6,tS-.12,t)+122*ss(tS-.06,tS+.38,t):0,
     // ... how far the hips have dropped into the lunge, how far the trunk has folded over the line-side leg, the free arm out for balance, the hand to the line
-      wT=t=>back?(.3*ss(tS-.85,tS-.3,t)+.7*ss(tS-.5,tS+.02,t))*(1-ss(tS+.02,tS+.75,t)):0,wL=t=>back?ss(tS-.74,tS-.02,t)*(1-ss(tS,tS+.42,t)):0,
+      wT=t=>back?(.3*ss(tS-.85,tS-.3,t)+.7*ss(tS-.5,tS+.02,t))*(1-ss(tS+.02,tS+.75,t)):0,wL=t=>back?ss(tS-.47,tS-.01,t)*(1-ss(tS,tS+.42,t)):0,
       wU=t=>back?ss(tS-.06,tS+.24,t)*(1-ss(tS+.26,tS+.8,t)):0,wA=t=>back?ss(tS-.5,tS-.05,t)*(1-ss(tS+.02,tS+.42,t)):0,rch=t=>back?ss(tS-.3,tS-.01,t)*(1-ss(tS+.03,tS+.22,t)):0;
     // (3) the body at time t: hips, and the pelvis / chest / head frames
     let bT=NaN,bB=null;const body=t=>{if(t===bT)return bB;const sp=at(SP,t),af=at(AF,t),afb=at(AFB,t),setw=1-ss(.02,.34,t),drive=drv(t,sp,afb),brk=cl(-afb),w1=wT(t),w2=wL(t), // drive: how far the runner is still leaning into the acceleration - full off the line, easing as speed comes (trunk ~49, 44, 41 deg from upright over the first three steps, as measured on sprinters)
        
-        env=PHI?(1-setw)*(1-(back?ss(tS-.5,tS-.2,t)*(1-ss(tS+.4,tS+.8,t)):0)):0,ph=PHI?mono(PHI,t):.85,s1=Math.cos(Math.PI*(ph-.05)),s2=Math.cos(Math.PI*(ph+.15)),rho=Math.cos(Math.PI*(ph-.38)),
-        hp=psiP(t),hc=psiC(t),hh=psiH(t),dip=14*ss(tF-.25,tF,t)*(1-ss(tF,tF+.3,t)),wb=back?ss(tS-2,tS-1.5,t)*(1-ss(tS-.05,tS+.25,t)):0,up=wU(t),lean=mix(mix(6+46*drive-22*brk,at(LCH,t),wb),31,up),plean=mix(mix(4+30*drive-10*brk,at(LPV,t),wb),20,up), // up: pushing off the line, the trunk comes up over the hips while it turns, and only then leans into the sprint back
+        env=PHI?(1-setw)*(1-(back?ss(tS-.9,tS-.5,t)*(1-ss(tS+.4,tS+.8,t)):0)):0,ph=PHI?mono(PHI,t):.85,s1=Math.cos(Math.PI*(ph-.05)),s2=Math.cos(Math.PI*(ph+.15)),rho=Math.cos(Math.PI*(ph-.38)),
+        hp=psiP(t),hc=psiC(t),hh=psiH(t),dip=14*ss(tF-.25,tF,t)*(1-ss(tF,tF+.3,t)),wb=back?ss(tS-2,tS-1.5,t)*(1-ss(tS-.05,tS+.25,t)):0,up=wU(t),rdy=back?ss(tS-1.05,tS-.5,t)*(1-ss(tS-.05,tS+.1,t)):0,lean=12*rdy+mix(mix(6+46*drive-22*brk,at(LCH,t),wb),31,up),plean=8*rdy+mix(mix(4+30*drive-10*brk,at(LPV,t),wb),20,up), // up: pushing off the line, the trunk comes up over the hips while it turns, and only then leans into the sprint back
         r=rt(hp),sw=SWAY*env*rho,
         y=mix(mix(mix(HLOW,HTOP,Math.pow(sp,1.3))-.12*brk,HSET,setw),TQ.h,w1)+BN*yr(t);
       let pf=frame(hp-YAW*env*s1,plean+4*setw,-ROLL*env*rho),cf=frame(hc+CYAW*env*s2,lean+dip+1.6*env*sp*Math.cos(2*Math.PI*(ph-.3)),.9*ROLL*env*rho),hf=frame(hh,lean*.45+dip*.5,0);
@@ -914,7 +914,7 @@ function sprintDrill(o){
           if(!best||!best.root||Math.abs(a.sc-1)<Math.abs(best.sc-1)){best=a;best.root=1}}
         if(c.ok&&(!best||(!best.root&&Math.abs(c.g)<Math.abs(best.g))))best=c;prev=c}
       run=best.l;const last=run[run.length-1]||Lf;last.to=Math.min(last.to,tP-.03);
-      const Rp={sd:'R',td:tP,x:D-TQ.rx,z:-.05,yaw:78,yaw1:176,py:[tS+.04,tS+.42],kmin:10,q:{tf:.05}},Lp={sd:'L',td:tS-.22,x:D-TQ.lx,z:-.03,yaw:82,yaw1:120,py:[tS+.06,tS+.34],kmin:14,q:{}};
+      const Rp={sd:'R',td:tP,x:D-TQ.rx,z:-.05,yaw:70,yaw1:176,py:[tS+.04,tS+.42],kmin:10,q:{tf:.05}},Lp={sd:'L',td:tS-.22,x:D-TQ.lx,z:-.03,yaw:82,yaw1:120,py:[tS+.06,tS+.34],kmin:14,q:{}};
       Lp.to=RUN.toeOff(Lp,-1,{pto:70,kto:24,ahead:9,tmin:tS+.12,tmax:tS+.5});Rp.to=RUN.toeOff(Rp,1,{pto:70,kto:24,ahead:9,tmin:Lp.to+.12,tmax:tS+.95});
       Lp.Kt=[[Lp.td,-8],[Lp.td+.08,0],[tS,2],[Lp.to-.15,24,,1],[Lp.to,70,,1]];Rp.Kt=[[tP,-12],[tP+.1,0],[tS+.02,0],[tS+.16,22],[tS+.32,18,,1],[Rp.to-.12,36,,1],[Rp.to,70,,1]];
       const L1=mk('L',Math.max(Rp.to+.05,Lp.to+.3)),ret=[L1];seq(L1,TE+.6,1,ret);run=[...run,Rp,Lp,...ret]}
