@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B132B"><meta name="mobile-web-app-capable" content="yes">
 <title>Gym workout</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="robots" content="noindex">
-<script>window.PWA="22 Dec 2026, 21:38"</script>
+<script>window.PWA="23 Dec 2026, 09:23"</script>
 <style>@font-face{font-family:Outfit;src:url(outfit.6c18d579.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:Inter;src:url(inter.7607354f.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
 <style>
 :root{color-scheme:dark;--bg:#0B132B;--card:#1C2541;--tile:#24304f;--steel:#3A506B;--sky:#5BC0DE;--cream:#F4D6B0;--or:#D97706;--ink:#eef3fa;--mu:#9fb0c6;--line:#2c3a5c}
@@ -246,7 +246,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-of
     <h1 id="hsub">Ready when you are.</h1>
   </div>
   <nav class="hmenu">
-    <button class="main" data-a="go" data-s="pick" id="hstart">Start new workout<span id="hpick"></span></button>
+    <button class="main" data-a="go" data-s="pick" id="hstart">Start new workout</button>
     <div class="contw" id="hcontw" style="display:none"><button class="main" data-a="cont" id="hcont"></button><button class="xcan" data-a="cancelwk" aria-label="Cancel workout">✕</button></div>
 
     <button class="mi" data-a="go" data-s="wk"><i><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h14M4 11h14M4 16h9"/><path d="M17 14v6M14 17h6"/></svg></i><div><b>Workouts</b><span id="hwk"></span></div><svg class="ch" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 5l5 5-5 5"/></svg></button>
@@ -1232,7 +1232,7 @@ const nativeFs=()=>!document.fullscreenElement&&matchMedia('(display-mode: fulls
 function renderOpts(){$('wake').checked=!!state.wake;$('o_snd').checked=!!state.snd;$('o_vib').checked=!!state.vib;const nat=nativeFs();if(document.activeElement!==$('o_name'))$('o_name').value=state.name||'';$('fsbtn').style.display=document.fullscreenEnabled&&!nat?'':'none';$('fsbtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen'}
 function renderHome(){const S=state.sessions[state.active],P=plan(),tot=P.reduce((n,y)=>n+y.sets,0),got=S?P.reduce((n,y)=>n+Math.min(S.done[y.id]||0,y.sets),0):0,c=$('hcont');
   const inProg=got&&got<tot;$('hcontw').style.display=inProg?'':'none';$('hstart').style.display=inProg?'none':'';c.innerHTML=`Continue ${esc(SESS[state.active].name)}<span>${got} of ${tot} sets done</span>`;
-  const ski=PROG.find(g=>g.id==='ski');$('hpick').textContent=`Next up: ${SESS[nextUp(ski)].name}`;
+
   $('hlib').textContent=`${Object.keys(LIB).filter(k=>!LIB[k].hidden).length} exercises, animated`;$('hwk').textContent=`Edit or create · ${Object.keys(SESS).length} workouts`;
   $('hstr').textContent=state.str?`Back squat ${state.str.sets}×${state.str.reps} at ${fmtKg(state.str.kg)}`:'Not set yet — weights are defaults';
   $('hhist').textContent=hist.length?`${hist.length} workout${hist.length>1?'s':''} · last ${new Date(+hist[0].finishedAt).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}`:'No workouts yet';
