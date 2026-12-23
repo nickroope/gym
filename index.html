@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B132B"><meta name="mobile-web-app-capable" content="yes">
 <title>Gym workout</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="robots" content="noindex">
-<script>window.PWA="23 Dec 2026, 09:23"</script>
+<script>window.PWA="23 Dec 2026, 09:28"</script>
 <style>@font-face{font-family:Outfit;src:url(outfit.6c18d579.woff2) format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:Inter;src:url(inter.7607354f.woff2) format('woff2');font-weight:100 900;font-display:swap}</style>
 <style>
 :root{color-scheme:dark;--bg:#0B132B;--card:#1C2541;--tile:#24304f;--steel:#3A506B;--sky:#5BC0DE;--cream:#F4D6B0;--or:#D97706;--ink:#eef3fa;--mu:#9fb0c6;--line:#2c3a5c}
@@ -414,8 +414,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-of
 
 <style>
 /* ---------- glass finish: same layout and palette, frosted translucent surfaces ---------- */
-:root{--glass:rgba(34,46,78,.55);--glass2:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09);--hi:inset 0 1px 0 rgba(255,255,255,.09);--blur:blur(20px) saturate(150%)}
-.phone{background:radial-gradient(120% 55% at 10% -5%,#22305a 0%,transparent 60%),radial-gradient(90% 45% at 105% 105%,#3A506B66 0%,transparent 60%),var(--bg)}
+:root{
+/* Android paints its own status and gesture bars in the flat theme colour, so the background melts into that colour at both ends. When the phone lets the app draw behind a bar (safe-area inset > 0) the fade switches itself off and the glow runs to the edge */
+--ft:max(1px,190px - env(safe-area-inset-top,0px)*99);--fb:max(1px,120px - env(safe-area-inset-bottom,0px)*99);
+--glass:rgba(34,46,78,.55);--glass2:rgba(255,255,255,.045);--edge:rgba(255,255,255,.09);--hi:inset 0 1px 0 rgba(255,255,255,.09);--blur:blur(20px) saturate(150%)}
+.phone{background:linear-gradient(180deg,#0B132B,rgba(11,19,43,.93) calc(var(--ft)*.12),rgba(11,19,43,.62) calc(var(--ft)*.4),rgba(11,19,43,.22) calc(var(--ft)*.72),rgba(11,19,43,0) var(--ft)),linear-gradient(0deg,#0B132B,rgba(11,19,43,.62) calc(var(--fb)*.4),rgba(11,19,43,0) var(--fb)),radial-gradient(120% 55% at 10% -5%,#22305a 0%,transparent 60%),radial-gradient(90% 45% at 105% 105%,#3A506B66 0%,transparent 60%),var(--bg)}
 .phone::before,.phone::after{content:'';position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0}
 .phone::before{width:260px;height:260px;left:-80px;top:120px;background:#5BC0DE;opacity:.16}
 .phone::after{width:220px;height:220px;right:-70px;bottom:90px;background:#D97706;opacity:.11}
@@ -475,7 +478,7 @@ h1,h2{letter-spacing:-.01em}
 .stepper input,.stepper output,.strf input{background:rgba(11,19,43,.55);border:1px solid var(--edge)}
 .seg{background:rgba(11,19,43,.5);border:1px solid var(--edge)}
 .seg button.on{background:rgba(255,255,255,.1);box-shadow:var(--hi);border:1px solid var(--edge)}
-.scr{background:radial-gradient(120% 55% at 10% -5%,#22305a 0%,transparent 60%),radial-gradient(90% 45% at 105% 105%,#3A506B55 0%,transparent 60%),var(--bg)}
+.scr{background:linear-gradient(180deg,#0B132B,rgba(11,19,43,.93) calc(var(--ft)*.12),rgba(11,19,43,.62) calc(var(--ft)*.4),rgba(11,19,43,.22) calc(var(--ft)*.72),rgba(11,19,43,0) var(--ft)),linear-gradient(0deg,#0B132B,rgba(11,19,43,.62) calc(var(--fb)*.4),rgba(11,19,43,0) var(--fb)),radial-gradient(120% 55% at 10% -5%,#22305a 0%,transparent 60%),radial-gradient(90% 45% at 105% 105%,#3A506B55 0%,transparent 60%),var(--bg)}
 .scr::before{content:'';position:absolute;width:280px;height:280px;left:-90px;top:60px;border-radius:50%;background:#5BC0DE;opacity:.13;filter:blur(70px);pointer-events:none}
 .scr>*{position:relative}
 .scr>.dock{position:absolute}
@@ -513,7 +516,10 @@ h1,h2{letter-spacing:-.01em}
 /* home: neutral icons, orange mark */
 .mi i{background:var(--neu);border:1px solid var(--edge);color:var(--cream)}
 .hero .mark{color:var(--or2);box-shadow:var(--hi),0 10px 30px rgba(217,119,6,.18)}
-.phone::before,.scr::before{background:#3A506B;opacity:.35}
+.phone::before,.scr::before{background:#3A506B;opacity:.35;top:190px}
+.phone::after{bottom:140px}
+/* closed panels sit just off the screen: no shadow until they open, or it darkens the edges */
+.drawer:not(.open),.sheet:not(.open){box-shadow:none}
 /* edit controls in sky */
 .wrow .ghost{background:rgba(91,192,222,.1);border:1px solid rgba(91,192,222,.3);color:var(--sky);font-weight:600;border-radius:99px;font-family:Outfit,sans-serif}
 .stepper button{color:var(--sky)}
